@@ -1131,6 +1131,7 @@ function closePalette() {
   palette.setAttribute("aria-hidden", "true");
 }
 
+
 function searchItems() {
   const pageItems = [
     ["Git garden modules", "Browse the complete Git learning path", "#learn"],
@@ -1139,17 +1140,63 @@ function searchItems() {
     ["Contribution roadmap", "Track your route to a pull request", "#roadmap"],
     ["Resource library", "Official references and community guides", "#resources"],
     ["My garden", "View your saved progress", "#dashboard"]
-  ].map(([title, subtitle, href]) => ({ title, subtitle, href }));
+  ].map(([title, subtitle, href]) => ({
+    title,
+    subtitle,
+    href
+  }));
 
-  const lessonItems = lessons.map((lesson) => ({ title: lesson.title, subtitle: `Module ${lesson.number} | ${lesson.summary}`, href: `#lesson/${lesson.id}` }));
-  const commandItems = lessons.flatMap((lesson) => lesson.sections.flatMap((section) => section.commands.map((command) => ({
-    title: command.syntax,
-    subtitle: `${lesson.title} | ${command.description}`,
+  // Search complete lesson titles and summaries
+  const lessonItems = lessons.map((lesson) => ({
+    title: lesson.title,
+    subtitle: `Module ${lesson.number} | ${lesson.summary}`,
     href: `#lesson/${lesson.id}`
-  }))));
-  const resourceItems = resources.map((resource) => ({ title: resource.title, subtitle: `${resource.category} | ${resource.description}`, href: "#resources" }));
-  return [...pageItems, ...lessonItems, ...commandItems, ...resourceItems];
+  }));
+
+  // Search individual lesson sections
+  const sectionItems = lessons.flatMap((lesson) =>
+    lesson.sections.map((section) => ({
+      title: section.title,
+      subtitle: `${lesson.title} | ${section.body}`,
+      href: `#lesson/${lesson.id}`
+    }))
+  );
+
+  // Search Git commands and their explanations
+  const commandItems = lessons.flatMap((lesson) =>
+    lesson.sections.flatMap((section) =>
+      section.commands.map((command) => ({
+        title: command.syntax,
+        subtitle: `${lesson.title} | ${section.title} | ${command.description}`,
+        href: `#lesson/${lesson.id}`
+      }))
+    )
+  );
+
+  // Search learning resources
+  const resourceItems = resources.map((resource) => ({
+    title: resource.title,
+    subtitle: `${resource.category} | ${resource.description}`,
+    href: "#resources"
+  }));
+
+  // Search repository names and descriptions
+  const repositoryItems = repositories.map((repo) => ({
+    title: repo.name,
+    subtitle: `${repo.language} | ${repo.difficulty} | ${repo.description}`,
+    href: "#explore"
+  }));
+
+  return [
+    ...pageItems,
+    ...lessonItems,
+    ...sectionItems,
+    ...commandItems,
+    ...resourceItems,
+    ...repositoryItems
+  ];
 }
+
 
 function renderSearchResults(query) {
   const term = query.trim().toLowerCase();
