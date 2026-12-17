@@ -1120,6 +1120,7 @@ function openPalette() {
   palette.classList.add("open");
   palette.setAttribute("aria-hidden", "false");
   const input = document.querySelector("#global-search");
+  input.setAttribute("aria-expanded", "true");
   input.value = "";
   renderSearchResults("");
   setTimeout(() => input.focus(), 0);
@@ -1129,7 +1130,12 @@ function closePalette() {
   const palette = document.querySelector(".command-palette");
   palette.classList.remove("open");
   palette.setAttribute("aria-hidden", "true");
+  document.querySelector("#global-search").setAttribute("aria-expanded", "false");
+  activeSearchIndex = -1;
+  updateSelectedSearchResult();
 }
+
+let activeSearchIndex = -1;
 
 function searchItems() {
   const pageItems = [
@@ -1157,8 +1163,28 @@ function renderSearchResults(query) {
     .filter((item) => !term || `${item.title} ${item.subtitle}`.toLowerCase().includes(term))
     .slice(0, 9);
   document.querySelector("#palette-results").innerHTML = items.length
-    ? items.map((item) => `<a class="palette-result" href="${item.href}"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.subtitle)}</small></a>`).join("")
+    ? items.map((item, index) => `<a class="palette-result" id="palette-result-${index}" role="option" aria-selected="false" href="${item.href}"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.subtitle)}</small></a>`).join("")
     : `<div class="empty-state"><h3>No results yet</h3><p>Try a command such as git status or a topic such as branches.</p></div>`;
+  activeSearchIndex = items.length ? 0 : -1;
+  updateSelectedSearchResult();
+}
+
+function updateSelectedSearchResult() {
+  const results = [...document.querySelectorAll(".palette-result")];
+  results.forEach((result, index) => {
+    const selected = index === activeSearchIndex;
+    result.classList.toggle("selected", selected);
+    result.setAttribute("aria-selected", String(selected));
+  });
+
+  const input = document.querySelector("#global-search");
+  if (activeSearchIndex >= 0) {
+    input.setAttribute("aria-activedescendant", `palette-result-${activeSearchIndex}`);
+  } else {
+    input.removeAttribute("aria-activedescendant");
+  }
+
+  results[activeSearchIndex]?.scrollIntoView({ block: "nearest" });
 }
 
 document.addEventListener("click", (event) => {
@@ -1219,6 +1245,17 @@ document.addEventListener("input", (event) => {
   if (event.target.id === "global-search") renderSearchResults(event.target.value);
 });
 
+document.addEventListener("mousemove", (event) => {
+  const result = event.target.closest(".palette-result");
+  if (!result) return;
+  const results = [...document.querySelectorAll(".palette-result")];
+  const index = results.indexOf(result);
+  if (index >= 0 && index !== activeSearchIndex) {
+    activeSearchIndex = index;
+    updateSelectedSearchResult();
+  }
+});
+
 document.addEventListener("change", (event) => {
   if (["repo-language", "repo-difficulty", "repo-sort"].includes(event.target.id)) renderRepoGrid();
 });
@@ -1241,8 +1278,36 @@ document.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     openPalette();
+    return;
   }
-  if (event.key === "Escape") closePalette();
+
+  const palette = document.querySelector(".command-palette");
+  if (!palette.classList.contains("open")) return;
+
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closePalette();
+    document.querySelector(".search-trigger").focus();
+    return;
+  }
+
+  const results = [...document.querySelectorAll(".palette-result")];
+  if (event.key === "ArrowDown" && results.length) {
+    event.preventDefault();
+    activeSearchIndex = activeSearchIndex >= results.length - 1 ? 0 : activeSearchIndex + 1;
+    updateSelectedSearchResult();
+  }
+
+  if (event.key === "ArrowUp" && results.length) {
+    event.preventDefault();
+    activeSearchIndex = activeSearchIndex <= 0 ? results.length - 1 : activeSearchIndex - 1;
+    updateSelectedSearchResult();
+  }
+
+  if (event.key === "Enter" && results.length && activeSearchIndex >= 0) {
+    event.preventDefault();
+    results[activeSearchIndex].click();
+  }
   if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-roadmap]")) {
     event.preventDefault();
     toggleRoadmap(Number(event.target.dataset.roadmap));
