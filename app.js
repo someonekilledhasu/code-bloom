@@ -617,7 +617,8 @@ function renderLearn() {
 }
 
 function renderLesson(id) {
-  const lesson = lessons.find((item) => item.id === id) || lessons[0];
+  const lesson = lessons.find((item) => item.id === id);
+  if (!lesson) return renderNotFound();
   const feedback = quizFeedback[lesson.id];
   const done = state.completedLessons.includes(lesson.id);
   return `
