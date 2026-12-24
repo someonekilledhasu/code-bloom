@@ -443,8 +443,11 @@ function setActiveNavigation(page) {
 function render() {
   const [page, detail] = routeParts();
   setActiveNavigation(page === "lesson" ? "learn" : page);
-  document.querySelector(".mobile-panel").classList.remove("open");
-  document.querySelector(".mobile-panel").setAttribute("aria-hidden", "true");
+  const mobilePanel = document.querySelector(".mobile-panel");
+  const mobileToggle = document.querySelector(".mobile-menu-toggle");
+  mobilePanel.classList.remove("open");
+  mobilePanel.setAttribute("aria-hidden", "true");
+  if (mobileToggle) mobileToggle.setAttribute("aria-expanded", "false");
 
   const app = document.querySelector("#app");
   if (page === "home") app.innerHTML = renderHome();
@@ -464,41 +467,37 @@ function render() {
 function renderHome() {
   return `
     <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">A soft place to learn serious Git</p>
-        <h1>Let your open-source skills <em>bloom.</em></h1>
-        <p>Learn how Git really works, practice the commands in a guided lab, and make your first contribution with a little more calm and a lot more confidence.</p>
-        <div class="hero-actions">
-          <a class="button" href="#learn">Start learning <span aria-hidden="true">-></span></a>
-          <a class="button button-secondary" href="#lab">Try the practice lab</a>
-        </div>
+      <p class="hero-badge">Free Git course for first-time contributors</p>
+      <h1 class="hero-title">
+        Learn Git gently.
+        <span class="hero-accent">Contribute with confidence.</span>
+      </h1>
+      <p class="hero-subtitle">Guided lessons, a safe practice lab, and real beginner-friendly repos.</p>
+      <div class="hero-actions">
+        <a class="button" href="#learn">Start learning</a>
+        <a class="button button-secondary" href="#lab">Open practice lab</a>
       </div>
-      <div class="hero-visual" aria-label="Illustration of Git branches and commits">
-        <span class="hero-sticker">small commits, big bloom</span>
-        <span class="float-spark spark-1"></span><span class="float-spark spark-2"></span><span class="float-spark spark-3"></span>
-        <div class="hero-card terminal-preview">
-          <div class="terminal-top">
-            <div class="terminal-controls"><i></i><i></i><i></i></div>
-            <span>~/my-first-contribution</span>
+
+      <div class="hero-showcase-wrap" aria-label="Example Git terminal session and branch graph">
+        <div class="hero-showcase">
+          <div class="hero-terminal-pane">
+            <div class="term-cmd-accent">$ git switch -c docs/petal-guide</div>
+            <div>$ git add README.md</div>
+            <div>$ git commit -m "Add petal guide"</div>
+            <div class="term-out-amber">[docs/petal-guide 72dbf9a]</div>
           </div>
-          <div class="terminal-lines">
-            <div><b>$</b> git switch -c docs/petal-guide</div>
-            <div>Switched to a new branch <strong>'docs/petal-guide'</strong></div>
-            <div><b>$</b> git add README.md</div>
-            <div><b>$</b> git commit -m <em>"Add petal guide"</em></div>
-            <div>[docs/petal-guide 72dbf9a] Add petal guide</div>
+          <div class="hero-graph-pane">
+            <svg class="branch-graph-svg" viewBox="0 0 180 180" fill="none" role="img" aria-label="Git branch graph showing commits on main and two branches">
+              <line class="graph-edge-main" x1="56" y1="28" x2="56" y2="152" />
+              <line class="graph-edge-branch" x1="56" y1="100" x2="128" y2="62" />
+              <line class="graph-edge-branch" x1="56" y1="132" x2="128" y2="112" />
+              <circle cx="56" cy="28" r="10" fill="#34d399" />
+              <circle cx="56" cy="100" r="10" fill="#34d399" />
+              <circle cx="56" cy="152" r="10" fill="#34d399" />
+              <circle cx="128" cy="62" r="10" fill="#f5b942" />
+              <circle cx="128" cy="112" r="10" fill="#60a5fa" />
+            </svg>
           </div>
-          <div class="branch-garden">
-            <span class="branch-line"></span>
-            <span class="commit-dot c1">1</span><span class="commit-dot c2">2</span><span class="commit-dot c3">3</span>
-            <span class="commit-dot c4">A</span><span class="commit-dot c5">B</span>
-          </div>
-        </div>
-        <div class="hero-card mini-roadmap">
-          <h4>Your little Git garden</h4>
-          <div class="mini-check"><i>+</i><span>Learn snapshots</span></div>
-          <div class="mini-check"><i>+</i><span>Make a commit</span></div>
-          <div class="mini-check"><i>+</i><span>Open a PR</span></div>
         </div>
       </div>
     </section>
@@ -572,7 +571,7 @@ function renderHome() {
             <p>No mystery commands. No pressure to know everything. Just one useful step after another.</p>
           </div>
           <div class="cta-actions">
-            <a class="button" href="#lesson/mental-model">Begin module one <span aria-hidden="true">-></span></a>
+            <a class="button" href="#lesson/mental-model">Begin module one <span aria-hidden="true">&rarr;</span></a>
           </div>
         </div>
       </div>
@@ -1192,15 +1191,18 @@ document.addEventListener("click", (event) => {
 
   if (event.target.closest(".mobile-menu-toggle")) {
     const panel = document.querySelector(".mobile-panel");
+    const toggle = event.target.closest(".mobile-menu-toggle");
     const isOpen = panel.classList.toggle("open");
     panel.setAttribute("aria-hidden", String(!isOpen));
+    toggle.setAttribute("aria-expanded", String(isOpen));
   }
 
   if (event.target.closest(".theme-toggle")) {
     const root = document.documentElement;
-    const isBerry = root.dataset.theme === "berry";
-    root.dataset.theme = isBerry ? "" : "berry";
+    const isLight = root.dataset.theme === "light";
+    root.dataset.theme = isLight ? "" : "light";
     localStorage.setItem("codebloom-theme", root.dataset.theme);
+    syncThemeMeta();
   }
 
   if (event.target.closest("[data-reset-progress]")) {
@@ -1254,7 +1256,20 @@ window.addEventListener("hashchange", () => {
   render();
 });
 
-document.documentElement.dataset.theme = localStorage.getItem("codebloom-theme") || "";
+function syncThemeMeta() {
+  const isLight = document.documentElement.dataset.theme === "light";
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  const toggle = document.querySelector(".theme-toggle");
+  if (metaTheme) metaTheme.setAttribute("content", isLight ? "#f5faf7" : "#0b110f");
+  if (toggle) {
+    toggle.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to light theme");
+    toggle.setAttribute("aria-pressed", String(isLight));
+  }
+}
+
+const savedTheme = localStorage.getItem("codebloom-theme");
+document.documentElement.dataset.theme = savedTheme === "light" ? "light" : "";
+syncThemeMeta();
 updateFacts();
 setInterval(nextFact, 11000);
 render();

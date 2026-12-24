@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="CodeBloom is a cute, practical Git learning garden for first-time open source contributors."
+      content="CodeBloom is a practical Git learning garden for first-time open source contributors."
     />
-    <meta name="theme-color" content="#f889ad" />
+    <meta name="theme-color" content="#0b110f" />
     <title>CodeBloom | Learn Git gently</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='12' r='11' fill='%23ffb6cc'/%3E%3Ccircle cx='52' cy='32' r='11' fill='%23ffd0de'/%3E%3Ccircle cx='32' cy='52' r='11' fill='%23ffb6cc'/%3E%3Ccircle cx='12' cy='32' r='11' fill='%23ffd0de'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23fff5b8'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='12' r='11' fill='%2334d399'/%3E%3Ccircle cx='52' cy='32' r='11' fill='%236ee7b7'/%3E%3Ccircle cx='32' cy='52' r='11' fill='%2334d399'/%3E%3Ccircle cx='12' cy='32' r='11' fill='%236ee7b7'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23f5b942'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="grain"></div>
+    <div class="ambient-glow" aria-hidden="true"></div>
     <header class="topbar">
       <a class="brand" href="#home" aria-label="CodeBloom home">
         <span class="brand-flower" aria-hidden="true">
@@ -36,17 +36,21 @@
 
       <div class="top-actions">
         <button class="icon-button search-trigger" type="button" aria-label="Open search">
-          <span class="icon icon-search"></span>
+          <span class="icon icon-search" aria-hidden="true"></span>
           <kbd>Ctrl K</kbd>
         </button>
-        <button class="icon-button theme-toggle" type="button" aria-label="Toggle color theme">
-          <span class="icon icon-moon"></span>
+        <button
+          class="icon-button theme-toggle"
+          type="button"
+          aria-label="Switch to light theme"
+          aria-pressed="false"
+        >
+          <span class="icon icon-theme" aria-hidden="true"></span>
         </button>
         <a class="profile-link" href="#dashboard" aria-label="Open your progress dashboard">
-          <span class="avatar-mini">CB</span>
           <span>My garden</span>
         </a>
-        <button class="mobile-menu-toggle" type="button" aria-label="Open navigation">
+        <button class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -64,34 +68,38 @@
       </nav>
     </div>
 
-    <aside class="mascot-dock mascot-left" aria-label="Git fun fact companion">
-      <div class="fact-bubble">
-        <small>Petal's tiny Git fact</small>
-        <p data-fact-text></p>
-        <button type="button" data-next-fact>Tell me another</button>
-      </div>
-      <button class="mascot mascot-flower" type="button" data-next-fact aria-label="Show another Git fact">
-        <span class="petal p1"></span><span class="petal p2"></span><span class="petal p3"></span>
-        <span class="petal p4"></span><span class="petal p5"></span>
-        <span class="mascot-face"><i></i><i></i><b></b></span>
-        <span class="stem"></span><span class="leaf"></span>
-      </button>
-    </aside>
-
-    <aside class="mascot-dock mascot-right" aria-label="Git encouragement companion">
-      <div class="fact-bubble">
-        <small>Sprig's Git whisper</small>
-        <p data-fact-text></p>
-        <button type="button" data-next-fact>New fact please</button>
-      </div>
-      <button class="mascot mascot-sprout" type="button" data-next-fact aria-label="Show another Git fact">
-        <span class="sprout-leaf l1"></span><span class="sprout-leaf l2"></span>
-        <span class="sprout-head"><i></i><i></i><b></b></span>
-        <span class="sprout-body"><i></i><i></i></span>
-      </button>
-    </aside>
-
     <main id="app" tabindex="-1"></main>
+
+    <section class="companions-band" aria-label="Git fact companions">
+      <div class="section-inner companions-grid">
+        <aside class="companion-card" aria-label="Git fun fact companion">
+          <button class="mascot mascot-flower" type="button" data-next-fact aria-label="Show another Git fact from Petal">
+            <span class="petal p1"></span><span class="petal p2"></span><span class="petal p3"></span>
+            <span class="petal p4"></span><span class="petal p5"></span>
+            <span class="mascot-face"><i></i><i></i><b></b></span>
+            <span class="stem"></span><span class="leaf"></span>
+          </button>
+          <div class="fact-bubble">
+            <small>Petal's tiny Git fact</small>
+            <p data-fact-text></p>
+            <button type="button" data-next-fact>Tell me another</button>
+          </div>
+        </aside>
+
+        <aside class="companion-card" aria-label="Git encouragement companion">
+          <button class="mascot mascot-sprout" type="button" data-next-fact aria-label="Show another Git fact from Sprig">
+            <span class="sprout-leaf l1"></span><span class="sprout-leaf l2"></span>
+            <span class="sprout-head"><i></i><i></i><b></b></span>
+            <span class="sprout-body"><i></i><i></i></span>
+          </button>
+          <div class="fact-bubble">
+            <small>Sprig's Git whisper</small>
+            <p data-fact-text></p>
+            <button type="button" data-next-fact>New fact please</button>
+          </div>
+        </aside>
+      </div>
+    </section>
 
     <footer>
       <a class="brand footer-brand" href="#home">
@@ -111,7 +119,7 @@
     <div class="command-palette" role="dialog" aria-modal="true" aria-label="Search CodeBloom" aria-hidden="true">
       <div class="palette-card">
         <div class="palette-search">
-          <span class="icon icon-search"></span>
+          <span class="icon icon-search" aria-hidden="true"></span>
           <input id="global-search" type="search" placeholder="Search lessons, commands, resources..." autocomplete="off" />
           <kbd>Esc</kbd>
         </div>
