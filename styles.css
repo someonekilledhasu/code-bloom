@@ -1800,8 +1800,10 @@ footer div {
   border-radius: 10px;
 }
 
-.palette-result:hover {
+.palette-result:hover,
+.palette-result.selected {
   background: var(--pink-50);
+  outline: 1px solid var(--pink-200);
 }
 
 .palette-result b {
