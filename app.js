@@ -1190,10 +1190,16 @@ document.addEventListener("click", (event) => {
 
   if (event.target.classList.contains("command-palette")) closePalette();
 
+  const mobilePanel = document.querySelector(".mobile-panel");
   if (event.target.closest(".mobile-menu-toggle")) {
-    const panel = document.querySelector(".mobile-panel");
-    const isOpen = panel.classList.toggle("open");
-    panel.setAttribute("aria-hidden", String(!isOpen));
+    const isOpen = mobilePanel.classList.toggle("open");
+    mobilePanel.setAttribute("aria-hidden", String(!isOpen));
+  } else if (
+    mobilePanel.classList.contains("open") &&
+    !mobilePanel.contains(event.target)
+  ) {
+    mobilePanel.classList.remove("open");
+    mobilePanel.setAttribute("aria-hidden", "true");
   }
 
   if (event.target.closest(".theme-toggle")) {
