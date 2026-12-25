@@ -376,6 +376,7 @@ const defaultState = {
 let state = loadState();
 let quizFeedback = {};
 let toastTimer;
+let activeSearchIndex = -1;
 let currentFactIndex = Math.floor(Math.random() * gitFacts.length);
 
 function loadState() {
@@ -1115,20 +1116,54 @@ async function copyCommand(value) {
   showToast(`Copied: ${command}`);
 }
 
+function isPaletteOpen() {
+  return document.querySelector(".command-palette").classList.contains("open");
+}
+
+function getSearchResults() {
+  return [...document.querySelectorAll("#palette-results .palette-result")];
+}
+
+function updateActiveSearchResult(scroll = false) {
+  const results = getSearchResults();
+  const input = document.querySelector("#global-search");
+  results.forEach((result, index) => {
+    const isActive = index === activeSearchIndex;
+    result.classList.toggle("active", isActive);
+    result.setAttribute("aria-selected", String(isActive));
+  });
+
+  const activeResult = results[activeSearchIndex];
+  if (activeResult) {
+    input.setAttribute("aria-activedescendant", activeResult.id);
+    if (scroll) activeResult.scrollIntoView({ block: "nearest" });
+  } else {
+    input.removeAttribute("aria-activedescendant");
+  }
+}
+
 function openPalette() {
   const palette = document.querySelector(".command-palette");
   palette.classList.add("open");
   palette.setAttribute("aria-hidden", "false");
   const input = document.querySelector("#global-search");
+  input.setAttribute("aria-expanded", "true");
   input.value = "";
   renderSearchResults("");
-  setTimeout(() => input.focus(), 0);
+  setTimeout(() => {
+    if (isPaletteOpen()) input.focus();
+  }, 0);
 }
 
 function closePalette() {
   const palette = document.querySelector(".command-palette");
+  if (palette.contains(document.activeElement)) document.activeElement.blur();
   palette.classList.remove("open");
   palette.setAttribute("aria-hidden", "true");
+  const input = document.querySelector("#global-search");
+  input.setAttribute("aria-expanded", "false");
+  activeSearchIndex = -1;
+  updateActiveSearchResult();
 }
 
 function searchItems() {
@@ -1156,9 +1191,11 @@ function renderSearchResults(query) {
   const items = searchItems()
     .filter((item) => !term || `${item.title} ${item.subtitle}`.toLowerCase().includes(term))
     .slice(0, 9);
+  activeSearchIndex = -1;
   document.querySelector("#palette-results").innerHTML = items.length
-    ? items.map((item) => `<a class="palette-result" href="${item.href}"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.subtitle)}</small></a>`).join("")
+    ? items.map((item, index) => `<a id="palette-result-${index}" class="palette-result" role="option" aria-selected="false" href="${item.href}"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.subtitle)}</small></a>`).join("")
     : `<div class="empty-state"><h3>No results yet</h3><p>Try a command such as git status or a topic such as branches.</p></div>`;
+  updateActiveSearchResult();
 }
 
 document.addEventListener("click", (event) => {
@@ -1241,8 +1278,41 @@ document.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     openPalette();
+    return;
   }
-  if (event.key === "Escape") closePalette();
+
+  if (isPaletteOpen()) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closePalette();
+      return;
+    }
+
+    const results = getSearchResults();
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (!results.length) return;
+      activeSearchIndex = activeSearchIndex < 0 ? 0 : (activeSearchIndex + 1) % results.length;
+      updateActiveSearchResult(true);
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!results.length) return;
+      activeSearchIndex = activeSearchIndex <= 0 ? results.length - 1 : activeSearchIndex - 1;
+      updateActiveSearchResult(true);
+      return;
+    }
+
+    if (event.key === "Enter" && activeSearchIndex >= 0 && results[activeSearchIndex] && !event.target.matches(".palette-result")) {
+      event.preventDefault();
+      results[activeSearchIndex].click();
+      closePalette();
+      return;
+    }
+  }
+
   if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-roadmap]")) {
     event.preventDefault();
     toggleRoadmap(Number(event.target.dataset.roadmap));

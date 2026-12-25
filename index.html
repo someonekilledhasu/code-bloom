@@ -112,10 +112,19 @@
       <div class="palette-card">
         <div class="palette-search">
           <span class="icon icon-search"></span>
-          <input id="global-search" type="search" placeholder="Search lessons, commands, resources..." autocomplete="off" />
+          <input
+            id="global-search"
+            type="search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="palette-results"
+            placeholder="Search lessons, commands, resources..."
+            autocomplete="off"
+          />
           <kbd>Esc</kbd>
         </div>
-        <div class="palette-results" id="palette-results"></div>
+        <div class="palette-results" id="palette-results" role="listbox" aria-label="Search results"></div>
       </div>
     </div>
 
